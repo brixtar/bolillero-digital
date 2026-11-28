@@ -10,9 +10,20 @@ class RemoteClient {
     this.reconnectTimer = null;
     this.listeners = [];
     this.broadcastChannel = null;
+    this.isStaticCloud = this.detectStaticHost();
 
     this.initBroadcast();
     this.connectWebSocket();
+  }
+
+  detectStaticHost() {
+    const h = (window.location.hostname || '').toLowerCase();
+    return (
+      h.endsWith('.github.io') ||
+      h.endsWith('.pages.dev') ||
+      h.endsWith('.netlify.app') ||
+      h.endsWith('.vercel.app')
+    );
   }
 
   initBroadcast() {
@@ -27,9 +38,9 @@ class RemoteClient {
   }
 
   connectWebSocket() {
-    // Si estamos abriendo el archivo localmente como file:///, no intentar WebSocket
-    if (window.location.protocol === 'file:') {
-      console.log("Modo local file:/// - Usando BroadcastChannel");
+    // Si estamos abriendo como file:/// o en hosting estático (GitHub Pages), usar solo BroadcastChannel sin reintentar WS
+    if (window.location.protocol === 'file:' || this.isStaticCloud) {
+      console.log("Modo estático / GitHub Pages activo - Sincronización local vía BroadcastChannel");
       return;
     }
 

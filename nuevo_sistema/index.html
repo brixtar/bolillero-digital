@@ -466,10 +466,25 @@
       const modal = document.getElementById('qrModalBackdrop');
       if (modal) modal.classList.add('active');
 
-      let targetUrl = `${window.location.origin}/remoto.html`;
+      const qrContainer = document.getElementById('qrcodeContainer');
+      const linkEl = document.getElementById('qrUrlLink');
+
+      if (window.remoteClient && window.remoteClient.isStaticCloud) {
+        if (qrContainer) {
+          qrContainer.innerHTML = '<div style="color:#0f172a; font-size:0.85rem; font-weight:700; padding:10px; line-height:1.4;">🌐 Modo Web Estático<br><span style="font-weight:500; font-size:0.78rem; color:#475569;">El control por Wi-Fi requiere ejecutar INICIAR_BINGO.bat en tu PC.</span></div>';
+        }
+        if (linkEl) {
+          linkEl.removeAttribute('href');
+          linkEl.textContent = 'Disponible en Modo Servidor Local (PC)';
+        }
+        return;
+      }
+
+      const basePath = window.location.pathname.replace(/\/[^\/]*$/, '');
+      let targetUrl = `${window.location.origin}${basePath}/remoto.html`;
 
       try {
-        const resp = await fetch('/api/info');
+        const resp = await fetch('api/info');
         if (resp.ok) {
           const data = await resp.json();
           if (data && data.remoteUrl) {
@@ -480,13 +495,11 @@
         console.log("No conectado al servidor HTTP local, usando URL actual");
       }
 
-      const linkEl = document.getElementById('qrUrlLink');
       if (linkEl) {
         linkEl.href = targetUrl;
         linkEl.textContent = targetUrl;
       }
 
-      const qrContainer = document.getElementById('qrcodeContainer');
       if (qrContainer) {
         qrContainer.innerHTML = '';
         if (typeof QRCode !== 'undefined') {
